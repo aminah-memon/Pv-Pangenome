@@ -1,0 +1,18 @@
+# Ignore output & work directories anywhere in the repository
+output/
+outputs/
+results/
+data/
+tmp/
+chrom-subproblems/
+
+# Ignore genomic sequences, aligner outputs, and log files
+*.fa
+*.fasta
+*.seqfile
+*.paf
+*.log
+*.bam
+*.vcf
+*.vcf.gz
+*.gz
