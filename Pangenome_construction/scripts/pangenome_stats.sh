@@ -7,7 +7,7 @@ set -euo pipefail
 # ==============================================================================
 
 BASE_DIR="/mnt/storage9/amemon/Pvivax_Pangenome"
-PIPELINE_DIR="${BASE_DIR}/Pangenome_construction/vivax_genomes"
+PIPELINE_DIR="${BASE_DIR}/Pangenome_construction/vivax_simium_cynmolgi"
 OUT_DIR="${PIPELINE_DIR}/output"
 STATS_DIR="${PIPELINE_DIR}/stats_panacus"
 
@@ -99,5 +99,5 @@ echo "Done! All stats and plots have been generated in: ${STATS_DIR}"
 echo "=========================================================================="
 
 
-vg stats -lz "/mnt/storage9/amemon/Pvivax_Pangenome/Pangenome_construction/vivax_genomes/output/PvPan.gbz" > stats_full.txt
-vg paths -x "/mnt/storage9/amemon/Pvivax_Pangenome/Pangenome_construction/vivax_genomes/output/PvPan.gbz" -S vivax_PvP01 -E | awk '{sum += $2} END {print sum}' > additional_full.txt
+vg stats -lz "${PIPELINE_DIR}/output/PvPan.gbz" > stats_full.txt
+vg paths -x "${PIPELINE_DIR}/output/PvPan.gbz" -S vivax_PvP01 -E | awk '{sum += $2} END {print sum}' > additional_full.txt
