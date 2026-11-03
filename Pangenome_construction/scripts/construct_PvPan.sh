@@ -8,10 +8,17 @@ set -euo pipefail
 # ------------------------------------------------------------------------------
 # 1. Environment & Paths
 # ------------------------------------------------------------------------------
+# Safely handle PYTHONPATH
+export PYTHONPATH="${PYTHONPATH:-}"
+
 CACTUS_VENV="/mnt/storage9/amemon/cactus-bin-v2.9.3/venv-cactus-v2.9.3/bin/activate"
 echo "==> Activating Cactus environment..."
+
+# Safely source virtualenv under 'set -u'
+set +u
 # shellcheck source=/dev/null
 source "${CACTUS_VENV}"
+set -u
 
 BASE_DIR="/mnt/storage9/amemon/Pvivax_Pangenome"
 PIPELINE_DIR="${BASE_DIR}/Pangenome_construction/vivax_simium_cynmolgi"
