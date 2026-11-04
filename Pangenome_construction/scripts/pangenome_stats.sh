@@ -5,6 +5,20 @@ set -euo pipefail
 # Script: pangenome_stats.sh
 # Description: Generates Panacus growth curves and vg stats for P. vivax.
 # ==============================================================================
+# ------------------------------------------------------------------------------
+# 1. Environment & Paths
+# ------------------------------------------------------------------------------
+# Safely handle PYTHONPATH
+export PYTHONPATH="${PYTHONPATH:-}"
+
+CACTUS_VENV="/mnt/storage9/amemon/cactus-bin-v2.9.3/venv-cactus-v2.9.3/bin/activate"
+echo "==> Activating Cactus environment..."
+
+# Safely source virtualenv under 'set -u'
+set +u
+# shellcheck source=/dev/null
+source "${CACTUS_VENV}"
+set -u
 
 BASE_DIR="/mnt/storage9/amemon/Pvivax_Pangenome"
 PIPELINE_DIR="${BASE_DIR}/Pangenome_construction/vivax"
@@ -12,8 +26,6 @@ OUT_DIR="${PIPELINE_DIR}/output"
 STATS_DIR="${PIPELINE_DIR}/stats_panacus"
 
 GRAPH_NAME="PvPan"
-CACTUS_VENV="/mnt/storage9/amemon/cactus-bin-v2.9.3/venv-cactus-v2.9.3/bin/activate"
-
 HIST_LEVELS="1,2,1,1,1"
 HIST_QUANTILES="0,0,1,0.5,0.1"
 THREADS=8
@@ -21,9 +33,6 @@ THREADS=8
 # ------------------------------------------------------------------------------
 # Pre-flight Checks
 # ------------------------------------------------------------------------------
-echo "==> Activating Cactus environment..."
-# shellcheck source=/dev/null
-source "${CACTUS_VENV}"
 
 mkdir -p "${STATS_DIR}/bp"
 mkdir -p "${STATS_DIR}/node"
