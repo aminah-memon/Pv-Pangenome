@@ -7,7 +7,7 @@ set -euo pipefail
 # ==============================================================================
 
 BASE_DIR="/mnt/storage9/amemon/Pvivax_Pangenome"
-PIPELINE_DIR="${BASE_DIR}/Pangenome_construction/vivax_simium_cynmolgi"
+PIPELINE_DIR="${BASE_DIR}/Pangenome_construction/vivax"
 OUT_DIR="${PIPELINE_DIR}/output"
 STATS_DIR="${PIPELINE_DIR}/stats_panacus"
 

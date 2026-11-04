@@ -4,8 +4,8 @@
 set -eo pipefail
 
 # Directory paths
-GENOMES_DIR="/mnt/storage9/amemon/Pv_Pangenome/genomes"
-BASE_DIR="/mnt/storage9/amemon/Pv_Pangenome/QC"
+GENOMES_DIR="/mnt/storage9/amemon/Pvivax_Pangenome/genomes/all"
+BASE_DIR="/mnt/storage9/amemon/Pvivax_Pangenome/QC_script"
 OUT_TSV="${BASE_DIR}/pangenome_assembly_qc_summary.tsv"
 THREADS=16
 LINEAGE="plasmodium_odb10"

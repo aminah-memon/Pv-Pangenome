@@ -21,8 +21,8 @@ source "${CACTUS_VENV}"
 set -u
 
 BASE_DIR="/mnt/storage9/amemon/Pvivax_Pangenome"
-PIPELINE_DIR="${BASE_DIR}/Pangenome_construction/vivax_simium_cynmolgi"
-GENOMES_DIR="${BASE_DIR}/genomes/vivax_simium_cynmolgi"
+PIPELINE_DIR="${BASE_DIR}/Pangenome_construction/vivax"
+GENOMES_DIR="${BASE_DIR}/genomes/vivax"
 
 OUT_DIR="${PIPELINE_DIR}/output"
 JOBSTORE="${PIPELINE_DIR}/jobstore"

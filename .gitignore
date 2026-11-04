@@ -1,12 +1,20 @@
-# Ignore output & work directories anywhere in the repository
+# Ignore output, work, and data directories
 output/
 outputs/
 results/
 data/
 tmp/
 chrom-subproblems/
+jobstore/
 
-# Ignore genomic sequences, aligner outputs, and log files
+# Ignore pipeline output directories & text logs
+Pangenome_construction/all/
+Pangenome_construction/vivax/
+*.txt
+*.tsv
+*.csv
+
+# Ignore sequence and aligner outputs
 *.fa
 *.fasta
 *.seqfile
@@ -16,3 +24,7 @@ chrom-subproblems/
 *.vcf
 *.vcf.gz
 *.gz
+
+# Ignore all data inside QC/ except .sh scripts
+QC/*
+!QC/*.sh
