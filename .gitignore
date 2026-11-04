@@ -27,4 +27,3 @@ Pangenome_construction/vivax/
 
 # Ignore all data inside QC/ except .sh scripts
 QC/*
-!QC/*.sh
