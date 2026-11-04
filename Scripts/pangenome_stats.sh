@@ -108,5 +108,5 @@ echo "Done! All stats and plots have been generated in: ${STATS_DIR}"
 echo "=========================================================================="
 
 
-vg stats -lz "${PIPELINE_DIR}/output/PvPan.gbz" > stats_full.txt
-vg paths -x "${PIPELINE_DIR}/output/PvPan.gbz" -S vivax_PvP01 -E | awk '{sum += $2} END {print sum}' > additional_full.txt
+vg stats -lz "${PIPELINE_DIR}/output/PvPan.gbz" > "${STATS_DIR}/stats_full.txt"
+vg paths -x "${PIPELINE_DIR}/output/PvPan.gbz" -S vivax_PvP01 -E | awk '{sum += $2} END {print sum}' > "${STATS_DIR}/additional_full.txt"
