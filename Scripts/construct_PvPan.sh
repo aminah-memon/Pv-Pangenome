@@ -30,7 +30,7 @@ TMP_DIR="${PIPELINE_DIR}/tmp"
 SEQFILE="${PIPELINE_DIR}/Pv.seqfile"
 LOGFILE="${PIPELINE_DIR}/cactus_run.log"
 
-REF_NAME="vivax_PvP01"
+REF_NAME="PvivaxP01_v2"
 OUT_NAME="PvPan"
 
 CONS_CORES=8
