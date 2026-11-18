@@ -21,7 +21,7 @@ source "${CACTUS_VENV}"
 set -u
 
 BASE_DIR="/mnt/storage9/amemon/Pvivax_Pangenome"
-PIPELINE_DIR="${BASE_DIR}/Pangenome_construction/vivax"
+PIPELINE_DIR="${BASE_DIR}/Pangenome_construction/vivax_simium_cynmolgi"
 OUT_DIR="${PIPELINE_DIR}/output"
 STATS_DIR="${PIPELINE_DIR}/stats_panacus"
 
@@ -29,6 +29,8 @@ GRAPH_NAME="PvPan"
 HIST_LEVELS="1,2,1,1,1"
 HIST_QUANTILES="0,0,1,0.5,0.1"
 THREADS=8
+
+mkdir -p "${STATS_DIR}"
 
 # ------------------------------------------------------------------------------
 # Pre-flight Checks
@@ -109,4 +111,4 @@ echo "==========================================================================
 
 
 vg stats -lz "${PIPELINE_DIR}/output/PvPan.gbz" > "${STATS_DIR}/stats_full.txt"
-vg paths -x "${PIPELINE_DIR}/output/PvPan.gbz" -S vivax_PvP01 -E | awk '{sum += $2} END {print sum}' > "${STATS_DIR}/additional_full.txt"
+vg paths -x "${PIPELINE_DIR}/output/PvPan.gbz" -S PvP01_MalariaGen -E | awk '{sum += $2} END {print sum}' > "${STATS_DIR}/additional_full.txt"
