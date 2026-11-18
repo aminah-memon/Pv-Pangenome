@@ -21,8 +21,8 @@ source "${CACTUS_VENV}"
 set -u
 
 BASE_DIR="/mnt/storage9/amemon/Pvivax_Pangenome"
-PIPELINE_DIR="${BASE_DIR}/Pangenome_construction/vivax_simium_cynmolgi"
-GENOMES_DIR="${BASE_DIR}/genomes/vivax_simium_cynmolgi"
+PIPELINE_DIR="${BASE_DIR}/Pangenome_construction/all"
+GENOMES_DIR="${BASE_DIR}/genomes/all"
 
 OUT_DIR="${PIPELINE_DIR}/output"
 JOBSTORE="${PIPELINE_DIR}/jobstore"
@@ -30,7 +30,7 @@ TMP_DIR="${PIPELINE_DIR}/tmp"
 SEQFILE="${PIPELINE_DIR}/Pv.seqfile"
 LOGFILE="${PIPELINE_DIR}/cactus_run.log"
 
-REF_NAME="PvivaxP01_v2"
+REF_NAME="PvP01_MalariaGen"
 OUT_NAME="PvPan"
 
 CONS_CORES=8
