@@ -68,7 +68,6 @@
 
 | Gene ID | Gene Name | Gene Info / Function |
 | :--- | :--- | :--- |
-| **PVP01_MIT0300** | CYTB | Cytochrome b (mitochondrial genome); high-sensitivity diagnostic and surveillance target, also target of atovaquone. |
 | **PVP01_0304700** | pvlisp2 | Liver-specific protein 2; early molecular marker for liver-stage schizogony. Dormant hypnozoites are LISP2-negative, active liver schizonts are LISP2-positive. |
 | **PVP01_0806500** | GBP2 | Guanine nucleotide-binding protein subunit beta-like protein; population genetic selection signal specific to Pakistan isolates. |
 | **PVP01_0806700** | TMEM147 | Transmembrane protein 147 homolog; population genetic selection signal specific to Pakistan isolates. |
