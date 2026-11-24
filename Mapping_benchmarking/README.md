@@ -9,3 +9,5 @@ Mapping is done twice: A) Linear mapping to PvP01, and B) Mapping to PvPan. The 
 ### Pre-requirements and steps: obtaining the global isolates
 
 Download fastqs (MalariaGEN Pv4 dataset), trim and remove host DNA. Filter by Fws. 
+
+script: /Scripts/data_processing.sh
