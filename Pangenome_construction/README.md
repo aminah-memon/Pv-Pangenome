@@ -1,5 +1,9 @@
 # Pangenome Construction
 
+scripts: 
+- /Scripts/construct_PvPan.sh
+- /Scripts/assembly_QC.sh
+- /Scripts/pangenome_stats.sh
 
 ### Iteration 1:
 An initial iteration of the pangenome was constructed using a 21-assembly dataset (**see Table 1**). 
