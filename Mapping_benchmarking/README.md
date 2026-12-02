@@ -11,5 +11,5 @@ Mapping is done twice: A) Linear mapping to PvP01, and B) Mapping to PvPan. The 
 Download fastqs (MalariaGEN Pv4 dataset), trim and remove host DNA. Filter by Fws. 
 
 scripts: 
-/Scripts/data_processing.sh
+/Scripts/data_processing.sh  
 /Scripts/PvPan_mapping.py
