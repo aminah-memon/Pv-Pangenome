@@ -20,9 +20,9 @@ source "${CACTUS_VENV}"
 set -u
 
 PIPELINE_DIR="/mnt/storage9/amemon/Pvivax_Pangenome/Variation_analysis/vivax_simium_cynmolgi/"
-OUT_DIR="${PIPELINE_DIR}/output"
+OUT_DIR="${PIPELINE_DIR}/output_1"
 
-VCF="/mnt/storage9/amemon/Pvivax_Pangenome/Pangenome_construction/vivax_simium_cynmolgi/output/PvPan.vcf.gz"
+VCF="/mnt/storage9/amemon/Pvivax_Pangenome/Pangenome_construction/vivax_simium_cynmolgi/output_1/PvPan.vcf.gz"
 VCF_NORM="${OUT_DIR}/PvPan.norm.vcf.gz"
 VCF_SVINFO="${OUT_DIR}/PvPan.norm.svinfo.vcf.gz"
 
@@ -147,8 +147,8 @@ bcftools query -l "${OUT_DIR}/PvPan.filtered.ann.GOI.vcf.gz" > "${OUT_DIR}/haplo
 #Regions of interest are extracted from the pangenome graph for visualisation in 
 #the sequence tube map (https://github.com/vgteam/sequenceTubeMap) and as ODGI images. 
 
-GRAPH_FILE="/mnt/storage9/amemon/Pvivax_Pangenome/Pangenome_construction/vivax_simium_cynmolgi/output/PvPan.full.og"
-OUT_DIR="/mnt/storage9/amemon/Pvivax_Pangenome/Variation_analysis/vivax_simium_cynmolgi/output"
+GRAPH_FILE="/mnt/storage9/amemon/Pvivax_Pangenome/Pangenome_construction/vivax_simium_cynmolgi/output_1/PvPan.full.og"
+OUT_DIR="/mnt/storage9/amemon/Pvivax_Pangenome/Variation_analysis/vivax_simium_cynmolgi/output_1"
 mkdir -p "${OUT_DIR}/subgraphs"
 
 # PVP01_1010900 (MDR1, minus strand: 478739-483133) 
