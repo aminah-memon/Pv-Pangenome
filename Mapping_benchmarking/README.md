@@ -13,3 +13,4 @@ Download fastqs (MalariaGEN Pv4 dataset), trim and remove host DNA. Filter by Fw
 scripts: 
 /Scripts/data_processing.sh  
 /Scripts/PvPan_mapping.py
+/Scripts/Pvivax_Pangenome/Scripts/PvPan_surject.sh
