@@ -25,9 +25,10 @@ export CONDA_BIN_DIR="/mnt/storage9/amemon/miniconda3/envs/malaria-profiler/bin"
 
 export PAN_DIR="/mnt/storage9/amemon/Pvivax_Pangenome/Pangenome_construction/vivax_simium_cynmolgi/output"
 export PAN_PREFIX="PvPan"
-export OUT_BASE="/mnt/storage9/amemon/Pvivax_Pangenome/Mapping_benchmarking"
+export OUT_BASE="/mnt/storage9/amemon/Pvivax_Pangenome/Mapping_benchmarking/personalised"
+export BAM_DIR="${OUT_BASE}/bams"
 
-export PATHS_FILE="${OUT_BASE}/BAM/${REF_SAMPLE}.paths.txt"
+export PATHS_FILE="${BAM_DIR}/${REF_SAMPLE}.paths.txt"
 
 # Compute settings (6 × 8 = 48 cores)
 export PARALLEL_SAMPLES=6
@@ -52,13 +53,12 @@ for cmd in vg samtools; do
     fi
 done
 
-mkdir -p "${OUT_BASE}"/{BAM/logs,tmp_surject}
+mkdir -p "${BAM_DIR}/logs" "${OUT_BASE}/tmp_surject"
 
 # ------------------------------------------------------------------------------
 # 3. Generate Reference Path List (-F)
 # ------------------------------------------------------------------------------
 PATH_SOURCE_GBZ="${PAN_DIR}/${PAN_PREFIX}.gbz"
-[ -s "${PATH_SOURCE_GBZ}" ] || PATH_SOURCE_GBZ="${PAN_DIR}/${PAN_PREFIX}.gbz"
 
 echo "==> Extracting ${REF_SAMPLE} paths from ${PATH_SOURCE_GBZ}..."
 vg paths -x "${PATH_SOURCE_GBZ}" -S "${REF_SAMPLE}" -L > "${PATHS_FILE}"
@@ -78,10 +78,10 @@ surject_sample() {
 
     local sample_gbz="${OUT_BASE}/gbz/${PAN_PREFIX}.${sample}.personalized.gbz"
     local sample_gaf="${OUT_BASE}/gaf/${PAN_PREFIX}.${sample}.personalized.gaf.gz"
-    local out_bam="${OUT_BASE}/BAM/${sample}.sorted.bam"
+    local out_bam="${BAM_DIR}/${sample}.sorted.bam"
     local sample_tmp="${OUT_BASE}/tmp_surject/${sample}"
-    local log_file="${OUT_BASE}/BAM/logs/${sample}.log"
-    local done_file="${OUT_BASE}/BAM/logs/${sample}.done"
+    local log_file="${BAM_DIR}/logs/${sample}.log"
+    local done_file="${BAM_DIR}/logs/${sample}.done"
 
     if [ -f "${done_file}" ]; then
         return 0
@@ -149,4 +149,4 @@ echo "==> Found ${#SAMPLES[@]} mapped samples. Running ${PARALLEL_SAMPLES} in pa
 printf "%s\n" "${SAMPLES[@]}" \
     | xargs -I {} -P "${PARALLEL_SAMPLES}" bash -c 'surject_sample "$@"' _ {}
 
-echo "==> Surjection complete! Sorted & indexed BAMs are in ${OUT_BASE}/BAM/"
+echo "==> Surjection complete! Sorted & indexed BAMs are in ${BAM_DIR}/"
