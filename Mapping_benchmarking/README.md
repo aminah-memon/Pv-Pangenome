@@ -12,7 +12,7 @@ Mapping to PvPan can be done the known way/most common way with vg giraffe, or b
 
 Download fastqs (MalariaGEN Pv4 dataset), trim and remove host DNA. Filter by Fws. 
 
-scripts: 
+scripts:  
 /Scripts/data_processing.sh  
 /Scripts/PvPan_mapping_personalised.py (includes /Scripts/Pvivax_Pangenome/Scripts/PvPan_surject.sh & /Scripts/PvPan_bam_qc.sh)
 
