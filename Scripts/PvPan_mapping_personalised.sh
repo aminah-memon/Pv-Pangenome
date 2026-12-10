@@ -6,23 +6,16 @@ set -euo pipefail
 # ==============================================================================
 # Description:
 #   Maps trimmed, host-depleted paired-end Illumina reads to a personalized
-#   pangenome graph:
+#   pangenome graph, resolving inputs from batch_0-100_samples.tsv:
+#     - Multi-run samples  -> ${MERGED_DIR}/<SAMPLE>_merged_{1,2}.fastq.gz
+#     - Single-run samples -> ${FASTQ_DIR}/<ENA_ID>_{1,2}.trimmed.clean_{1,2}.fastq.gz
+#
+#   Steps per <SAMPLE>:
 #     1. Counts k=29 k-mers from sample FASTQs using native KMC (.kff).
 #     2. Generates a sample-specific personalized .gbz graph using vg haplotypes.
 #     3. Aligns paired-end reads against the personalized .gbz using vg giraffe
 #        and compresses alignments to .gaf.gz.
-#     4. Surject to BAM
-#
-# Inputs:
-#   - Paired-end FASTQs : /mnt/storage9/amemon/vivax/Pv4_MalariaGen_Dataset/fastq/batch_0-100/<ACCESSION>_{1,2}.trimmed.clean_{1,2}.fastq.gz
-#   - Pangenome files   : /mnt/storage9/amemon/Pvivax_Pangenome/Pangenome_construction/vivax_simium_cynmolgi/output/PvPan.{gbz,hapl}
-#
-# Outputs (under /mnt/storage9/amemon/Pvivax_Pangenome/Mapping_benchmarking):
-#   - gbz/PvPan.<ACCESSION>.personalized.gbz    : Sample-specific personalized graph
-#   - gaf/PvPan.<ACCESSION>.personalized.gaf.gz : Bgzipped graph alignments (GAF)
-#   - kmc/<ACCESSION>.kff                       : Sample k=29 k-mer count index
-#   - logs/<ACCESSION>.log                      : Combined KMC, vg haplotypes & giraffe logs
-#   - logs/<ACCESSION>.done                     : Checkpoint marker for completed runs
+#     4. Surjects to BAM and verifies final BAM/BAI outputs per sample.
 # ==============================================================================
 
 # ------------------------------------------------------------------------------
@@ -31,14 +24,19 @@ set -euo pipefail
 export CACTUS_VENV="/mnt/storage9/amemon/cactus-bin-v2.9.3/venv-cactus-v2.9.3/bin/activate"
 export KMC_BIN_DIR="/mnt/storage9/amemon/miniconda3/envs/malaria-profiler/bin"
 
+export SAMPLES_TSV="/mnt/storage9/amemon/vivax/Pv4_MalariaGen_Dataset/data_info/batches/batch_0-100_samples.tsv"
 export FASTQ_DIR="/mnt/storage9/amemon/vivax/Pv4_MalariaGen_Dataset/fastq/batch_0-100"
+export MERGED_DIR="${FASTQ_DIR}/merged"
+
 export R1_SUFFIX="_1.trimmed.clean_1.fastq.gz"
 export R2_SUFFIX="_2.trimmed.clean_2.fastq.gz"
+export MERGED_R1_SUFFIX="_merged_1.fastq.gz"
+export MERGED_R2_SUFFIX="_merged_2.fastq.gz"
 
 export PAN_DIR="/mnt/storage9/amemon/Pvivax_Pangenome/Pangenome_construction/vivax_simium_cynmolgi/output"
 export PAN_PREFIX="PvPan"
 
-export OUT_BASE="/mnt/storage9/amemon/Pvivax_Pangenome/Mapping_benchmarking"
+export OUT_BASE="/mnt/storage9/amemon/Pvivax_Pangenome/Mapping_benchmarking/personalised"
 
 # Compute & KMC parameters
 export PARALLEL_SAMPLES=6     # 6 samples concurrently
@@ -65,9 +63,9 @@ for cmd in kmc vg bgzip; do
     fi
 done
 
-for req_file in "${PAN_DIR}/${PAN_PREFIX}.gbz" "${PAN_DIR}/${PAN_PREFIX}.hapl"; do
+for req_file in "${SAMPLES_TSV}" "${PAN_DIR}/${PAN_PREFIX}.gbz" "${PAN_DIR}/${PAN_PREFIX}.hapl"; do
     if [ ! -s "${req_file}" ]; then
-        echo "ERROR: Required pangenome file missing or empty: ${req_file}" >&2
+        echo "ERROR: Required file missing or empty: ${req_file}" >&2
         exit 1
     fi
 done
@@ -82,9 +80,9 @@ mkdir -p "${OUT_BASE}"/{kmc,gbz,gaf,logs,tmp}
 # ------------------------------------------------------------------------------
 process_sample() {
     local sample="$1"
+    local r1="$2"
+    local r2="$3"
 
-    local r1="${FASTQ_DIR}/${sample}${R1_SUFFIX}"
-    local r2="${FASTQ_DIR}/${sample}${R2_SUFFIX}"
     local sample_tmp="${OUT_BASE}/tmp/${sample}"
     local reads_list="${sample_tmp}/${sample}.reads.txt"
     local kff_prefix="${OUT_BASE}/kmc/${sample}"
@@ -98,7 +96,7 @@ process_sample() {
     fi
 
     if [ ! -s "${r1}" ] || [ ! -s "${r2}" ]; then
-        echo "[SKIP MISSING FASTQ] ${sample}" >&2
+        echo "[SKIP MISSING FASTQ] ${sample} (${r1} | ${r2})" >&2
         return 1
     fi
 
@@ -108,31 +106,27 @@ process_sample() {
     printf "%s\n%s\n" "${r1}" "${r2}" > "${reads_list}"
 
     # Step A: Extract k=29 k-mers into KFF format using native KMC
-    kmc \
+    if ! kmc \
         -k"${KMER_SIZE}" \
         -m"${KMC_MEM_GB}" \
         -okff \
         -t"${THREADS_PER_SAMPLE}" \
         @"${reads_list}" \
         "${kff_prefix}" \
-        "${sample_tmp}" > "${log_file}" 2>&1
-
-    if [ $? -ne 0 ] || [ ! -s "${kff_prefix}.kff" ]; then
+        "${sample_tmp}" > "${log_file}" 2>&1 || [ ! -s "${kff_prefix}.kff" ]; then
         echo "[FAIL KMC] ${sample} (see ${log_file})" >&2
         rm -rf "${sample_tmp}"
         return 1
     fi
 
     # Step B: Sample sample-specific haplotypes into a personalized .gbz graph
-    vg haplotypes \
+    if ! vg haplotypes \
         -v 2 \
         -t "${THREADS_PER_SAMPLE}" \
         -i "${PAN_DIR}/${PAN_PREFIX}.hapl" \
         -k "${kff_prefix}.kff" \
         -g "${out_gbz}" \
-        "${PAN_DIR}/${PAN_PREFIX}.gbz" >> "${log_file}" 2>&1
-
-    if [ $? -ne 0 ] || [ ! -s "${out_gbz}" ]; then
+        "${PAN_DIR}/${PAN_PREFIX}.gbz" >> "${log_file}" 2>&1 || [ ! -s "${out_gbz}" ]; then
         echo "[FAIL HAPLOTYPES] ${sample} (see ${log_file})" >&2
         rm -f "${out_gbz}"
         rm -rf "${sample_tmp}"
@@ -165,45 +159,59 @@ process_sample() {
 export -f process_sample
 
 # ------------------------------------------------------------------------------
-# 5. Execute Pipeline Across All Paired-End Samples
+# 5. Resolve Sample FASTQ Paths from TSV & Execute Pipeline
 # ------------------------------------------------------------------------------
-echo "==> Discovering samples in ${FASTQ_DIR}..."
+echo "==> Resolving sample FASTQ paths from ${SAMPLES_TSV}..."
 
-mapfile -t SAMPLES < <(
-    for f in "${FASTQ_DIR}"/*"${R1_SUFFIX}"; do
-        [ -e "$f" ] || continue
-        fname=$(basename "$f")
-        echo "${fname%"$R1_SUFFIX"}"
-    done | sort
-)
+job_args=()
+single_count=0
+merged_count=0
 
-echo "==> Found ${#SAMPLES[@]} paired-end samples. Running ${PARALLEL_SAMPLES} in parallel..."
+while IFS=$'\t' read -r sample runs_str || [[ -n "${sample}" ]]; do
+    sample="${sample%$'\r'}"
+    runs_str="${runs_str%$'\r'}"
+    [[ -z "${sample}" || "${sample}" == "sample" || "${sample}" == \#* ]] && continue
 
-printf "%s\n" "${SAMPLES[@]}" \
-    | xargs -I {} -P "${PARALLEL_SAMPLES}" bash -c 'process_sample "$@"' _ {}
+    IFS=',' read -ra runs <<< "${runs_str}"
+
+    if (( ${#runs[@]} > 1 )); then
+        r1="${MERGED_DIR}/${sample}${MERGED_R1_SUFFIX}"
+        r2="${MERGED_DIR}/${sample}${MERGED_R2_SUFFIX}"
+        ((merged_count++))
+    else
+        single_run="$(echo "${runs[0]}" | xargs)"
+        r1="${FASTQ_DIR}/${single_run}${R1_SUFFIX}"
+        r2="${FASTQ_DIR}/${single_run}${R2_SUFFIX}"
+        ((single_count++))
+    fi
+
+    job_args+=("${sample}" "${r1}" "${r2}")
+done < "${SAMPLES_TSV}"
+
+total_samples=$((single_count + merged_count))
+echo "==> Found ${total_samples} samples (${single_count} single-run, ${merged_count} merged). Running ${PARALLEL_SAMPLES} in parallel..."
+
+printf "%s\0" "${job_args[@]}" \
+    | xargs -0 -n 3 -P "${PARALLEL_SAMPLES}" bash -c 'process_sample "$@"' _
 
 echo "==> Pipeline finished! Personalized GBZs in ${OUT_BASE}/gbz and GAFs in ${OUT_BASE}/gaf"
 
 # ------------------------------------------------------------------------------
 # 6. Surject to BAM
 # ------------------------------------------------------------------------------
-
 bash /mnt/storage9/amemon/Pvivax_Pangenome/Scripts/PvPan_surject.sh
 
 # ------------------------------------------------------------------------------
-# 7. Check all bams are there
+# 7. Check all BAMs are present (verified against sample names in SAMPLES_TSV)
 # ------------------------------------------------------------------------------
-
-BAM_DIR="/mnt/storage9/amemon/Pvivax_Pangenome/Mapping_benchmarking/BAM"
-SAMPLE_LIST="/mnt/storage9/amemon/vivax/Pv4_MalariaGen_Dataset/data_info/batches/batch_0-100_ena.txt"
+BAM_DIR="/mnt/storage9/amemon/Pvivax_Pangenome/Mapping_benchmarking/personalised/bams"
 
 total=0
 ok=0
 missing_bam=()
 missing_bai=()
 
-# Reads column 1 (handles plain 1-column lists or TSVs, strips \r, skips blank/header lines)
-while IFS=$'\t ' read -r sample _; do
+while IFS=$'\t' read -r sample _; do
     sample="${sample//$'\r'/}"
     [[ -z "${sample}" || "${sample}" == "run_accession" || "${sample}" == "sample" || "${sample}" == \#* ]] && continue
 
@@ -227,10 +235,10 @@ while IFS=$'\t ' read -r sample _; do
     if ${has_bam} && ${has_bai}; then
         ((ok++))
     fi
-done < "${SAMPLE_LIST}"
+done < "${SAMPLES_TSV}"
 
 echo "=========================================="
-echo "Total samples in list : ${total}"
+echo "Total samples in TSV  : ${total}"
 echo "Complete (BAM + BAI)  : ${ok}"
 echo "Missing/empty BAM     : ${#missing_bam[@]}"
 echo "Missing/empty BAI     : ${#missing_bai[@]}"
